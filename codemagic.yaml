@@ -1,0 +1,17 @@
+workflows:
+  android:
+    name: Build APK
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+    scripts:
+      - name: Create project files
+        script: |
+          ruby -ryaml -e 'y = YAML.load_file(".github/workflows/build.yml"); s = y["jobs"]["build"]["steps"].find { |x| x["name"] == "Create project files" }; system("bash", "-ec", s["run"]) or abort'
+      - name: Build
+        script: |
+          curl -sSLo gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle.zip
+          ./gradle-8.9/bin/gradle assembleDebug
+    artifacts:
+      - app/build/outputs/apk/debug/app-debug.apk
